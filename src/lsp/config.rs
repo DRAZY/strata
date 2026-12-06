@@ -249,15 +249,18 @@ fn search(command: &str, path: &OsStr, windows: bool, pathext: &str) -> Option<P
 
 fn is_executable(p: &Path) -> bool {
     let Ok(meta) = std::fs::metadata(p) else { return false };
-    if !meta.is_file() {
-        return false;
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        meta.permissions().mode() & 0o111 != 0
-    }
-    #[cfg(not(unix))]
+    meta.is_file() && has_exec_bits(&meta)
+}
+
+#[cfg(unix)]
+fn has_exec_bits(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    meta.permissions().mode() & 0o111 != 0
+}
+
+/// Windows has no exec bit; `runnable` decides by file name and extension.
+#[cfg(not(unix))]
+fn has_exec_bits(_: &std::fs::Metadata) -> bool {
     true
 }
 
