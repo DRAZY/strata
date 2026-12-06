@@ -36,8 +36,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: From **Help ▸ About Strata** (or the report's System section), for example "Strata 1.0.0-rc.1 (commit 1a2b3c4d5e6f)".
-      placeholder: Strata 1.0.0-rc.1 (commit …)
+      description: From **Help ▸ About Strata** (or the report's System section), for example "Strata 2.0.3 (commit 1a2b3c4d5e6f)".
+      placeholder: Strata 2.0.3 (commit …)
     validations:
       required: true
   - type: input

@@ -2,14 +2,13 @@
 
 ## Supported versions
 
-Strata is in its first release-candidate cycle. Security fixes go into the
-latest release (including release candidates) and `main`; older builds are
-not patched, so please update before reporting.
+Security fixes go into the latest release and `main`; older builds are not
+patched, so please update before reporting.
 
 | Version | Supported |
 |---|---|
-| 1.0.x release candidates and later | Yes |
-| 0.x test builds | No |
+| 2.x (latest release) and `main` | Yes |
+| 1.x and older | No, update to the latest release |
 
 ## Reporting a vulnerability
 
