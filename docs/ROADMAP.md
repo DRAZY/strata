@@ -1,9 +1,9 @@
 # Roadmap
 
-What Strata 1.0 and 2.0 are, and what comes after that. The user manual (Help ▸ Documentation, sources in
+What Strata includes today, and what comes next. The user manual (Help ▸ Documentation, sources in
 [`manual/`](manual/)) describes everything that's in the app today.
 
-## In 1.0
+## Core features
 
 - **Editing**: multiple cursors and box selection, smart indentation,
   auto-closing brackets, word completion, snippets, code folding, macros
@@ -28,7 +28,7 @@ What Strata 1.0 and 2.0 are, and what comes after that. The user manual (Help �
   Windows on x64.
 - **Updates**: opt-in, signed in-app updates from GitHub Releases.
 
-## In 2.0
+## Added in 2.0
 
 These shipped together in Strata 2.0. They aren't in 1.0.x.
 
@@ -93,7 +93,7 @@ These are planned, in no particular order.
 - **Linux as an official platform**: the code builds and mostly runs on
   Linux today, but it isn't tested, packaged or supported yet.
 - **Accessibility**: screen reader support for the editor area. Keyboard-only
-  use is fully supported and high-contrast color schemes are included in 1.0,
+  use is fully supported and high-contrast color schemes are included,
   but screen readers can't read the text in the editor yet.
 
 ## Contributing

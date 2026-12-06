@@ -7,7 +7,7 @@ builds or holds signing keys.
 
 ## Cutting a release
 
-1. Set `version` in `Cargo.toml` (for example `1.0.3`, or `1.1.0-rc.1` for a
+1. Set `version` in `Cargo.toml` (for example `2.0.4`, or `2.1.0-rc.1` for a
    prerelease) and run `cargo build` so `Cargo.lock` follows.
 2. In `CHANGELOG.md`, add `## [<version>] - <date>` under `[Unreleased]` with
    the changes, and update the links at the bottom.

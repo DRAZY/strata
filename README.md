@@ -30,7 +30,7 @@ and explain changes with a model you choose, on your own computer or remote;
 they stay off until you turn them on. Plugins, written in any language, add
 commands and panels with only the permissions you give them.
 
-> **Status: 1.0.** The first stable release. Please [report
+> **Status: stable (2.x).** Please [report
 > problems](https://github.com/DRAZY/strata/issues) (Help ▸ Report a Problem…
 > fills in the details). See [CHANGELOG.md](CHANGELOG.md) and
 > [What's next](#whats-next) for what's planned.
@@ -743,7 +743,7 @@ Strata is written in Rust on [egui](https://github.com/emilk/egui)/eframe
 two-face for highlighting, alacritty_terminal for the terminal, pulldown-cmark
 for Markdown, spellbook for spell check, encoding_rs and chardetng for
 encodings and image for image previews. [`docs/ROADMAP.md`](docs/ROADMAP.md)
-has what's in 1.0 and what comes next. Contributions must be original work;
+has what's in Strata now and what comes next. Contributions must be original work;
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 `cargo test` runs editor-core unit tests plus headless egui tests that drive
