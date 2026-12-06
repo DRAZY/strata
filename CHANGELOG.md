@@ -6,6 +6,20 @@ All notable changes to Strata are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-06
+
+### Security
+
+- Updated three dependencies with published security advisories:
+  `curve25519-dalek` (5.0.0 → 5.1.0), which the update-signature check
+  uses; `pulldown-cmark` (0.13.4 → 0.13.6), which renders Markdown
+  previews; and `url` (2.5.8 → 2.5.9). `cargo audit` now reports no
+  vulnerabilities.
+
+### Changed
+
+- Updated `arboard` (3.7.0), `libc` (0.2.191) and `log` (0.4.35).
+
 ## [2.0.3] - 2026-10-21
 
 ### Added
@@ -485,7 +499,8 @@ The first public release candidate. Everything below is new.
   Indic and other shaped scripts) and right-to-left text are not fully laid
   out.
 
-[Unreleased]: https://github.com/DRAZY/strata/compare/v2.0.3...HEAD
+[Unreleased]: https://github.com/DRAZY/strata/compare/v2.0.4...HEAD
+[2.0.4]: https://github.com/DRAZY/strata/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/DRAZY/strata/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/DRAZY/strata/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/DRAZY/strata/compare/v2.0.0...v2.0.1
