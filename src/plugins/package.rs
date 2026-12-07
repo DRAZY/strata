@@ -1071,7 +1071,8 @@ pub(crate) mod tests {
         assert!(snaps.join(&sha).is_dir(), "the stranger's folder is left alone");
         assert!(!snaps.join(&sha).join(MARKER).exists(), "and it's the stranger's");
         // Unswapped, the same package is kept and opens.
-        super::swap_after_naming().lock().unwrap().clear();
+        // Only this test's entry: other tests share the list, so a blanket clear would race them.
+        super::swap_after_naming().lock().unwrap().retain(|c| c != &config);
         super::unseal_for_tests(&config);
         std::fs::remove_dir_all(snaps.join(&sha)).unwrap();
         let (again, _) = snapshot(&config, &src).unwrap();

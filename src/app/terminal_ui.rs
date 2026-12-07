@@ -196,7 +196,9 @@ mod tests {
         let ctx = egui::Context::default();
         let mut app = StrataApp::new(None, None);
         frame(&mut app, &ctx, vec![]);
-        let shell = ("/bin/sh".to_owned(), vec!["-c".to_owned(), format!("stty -echo; echo READY; {cmd}")]);
+        // `cat -v` passes UTF-8 through only under a UTF-8 locale, and the
+        // caller's locale (often unset in CI-less shells) must not decide that.
+        let shell = ("/bin/sh".to_owned(), vec!["-c".to_owned(), format!("LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8; export LC_ALL LANG; stty -echo; echo READY; {cmd}")]);
         app.terminal.tabs.push(crate::terminal::Terminal::spawn(Some(ctx.clone()), &std::env::temp_dir(), Some(shell), 80, 10).unwrap());
         app.terminal.visible = true;
         app.terminal.focus();
