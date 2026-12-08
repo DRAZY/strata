@@ -1785,7 +1785,7 @@ impl StrataApp {
         let size = self.ui_size().min(16.0);
         egui::Panel::top("titlebar").exact_size(28.0).frame(egui::Frame::new().fill(ui.visuals().panel_fill)).show(ui, |ui| {
             let rect = ui.max_rect();
-            let resp = ui.interact(rect, egui::Id::new("titlebar"), Sense::click_and_drag());
+            let resp = ui.interact(rect, egui::Id::unique("titlebar"), Sense::click_and_drag());
             let g = ui.painter().layout_job(crate::hidden::job(&title, egui::TextFormat::simple(FontId::proportional(size), ui.visuals().text_color())));
             ui.painter().galley(rect.center() - g.size() / 2.0, g, ui.visuals().text_color());
             if resp.double_clicked() {
@@ -1958,7 +1958,7 @@ impl StrataApp {
         let mut toggled = None;
         // The fields give up width so the buttons always fit: the toggles' and
         // buttons' widths are last frame's.
-        let widths = egui::Id::new("find-bar-widths");
+        let widths = egui::Id::unique("find-bar-widths");
         let (toggles_w, buttons_w) = ui.ctx().data(|d| d.get_temp::<(f32, f32)>(widths)).unwrap_or((190.0, 300.0));
         let gap = ui.spacing().item_spacing.x;
         let field_w = (ui.available_width() - toggles_w - buttons_w - 4.0 * gap).clamp(80.0, 320.0);
@@ -1971,7 +1971,7 @@ impl StrataApp {
             toggled = r.inner;
             measured.0 = r.response.rect.width();
             let q = &mut self.find.query;
-            let id = egui::Id::new("find-query");
+            let id = egui::Id::unique("find-query");
             crate::find_history::keys(ui, id, crate::find_history::Field::Find, &mut q.text);
             let field = crate::ctxmenu::text_field(ui, id, &mut q.text, |ui, text| {
                 ui.add_sized([field_w, ui.spacing().interact_size.y], egui::TextEdit::singleline(text).id(id).hint_text(if incremental { "Incremental Find" } else { "Find" }).font(egui::TextStyle::Monospace))
@@ -2001,7 +2001,7 @@ impl StrataApp {
             if self.find.replace {
                 toggled = toggled.or(find_options::replace_toggles(ui, &self.find));
                 let regex = self.find.query.regex;
-                let id = egui::Id::new("replace-text");
+                let id = egui::Id::unique("replace-text");
                 crate::find_history::keys(ui, id, crate::find_history::Field::Replace, &mut self.find.replacement);
                 let hint = if regex { "Replace (\\1 or $1 for groups, \\n, \\t)" } else { "Replace" };
                 let field = crate::ctxmenu::text_field(ui, id, &mut self.find.replacement, |ui, text| {
@@ -2168,7 +2168,7 @@ struct StatusFit {
 /// message gets what's left (at least a little).
 #[allow(clippy::too_many_arguments)]
 fn status_fit(ui: &egui::Ui, (pos, recording): (&str, bool), conflict: bool, deleted: bool, lossy: bool, hidden: Option<&str>, lsp: Option<&str>, (branch, review): (Option<&str>, Option<&str>), (words, plugins): (Option<&str>, Option<&str>)) -> StatusFit {
-    let right_widths: [f32; 5] = ui.ctx().data(|d| d.get_temp(egui::Id::new("status-bar-widths"))).unwrap_or([100.0, 70.0, 40.0, 90.0, 70.0]);
+    let right_widths: [f32; 5] = ui.ctx().data(|d| d.get_temp(egui::Id::unique("status-bar-widths"))).unwrap_or([100.0, 70.0, 40.0, 90.0, 70.0]);
     let font = egui::TextStyle::Body.resolve(ui.style());
     let gap = ui.spacing().item_spacing.x;
     let text_w = |s: &str| ui.painter().layout_no_wrap(s.to_owned(), font.clone(), Color32::WHITE).size().x + gap;
@@ -2243,7 +2243,7 @@ impl StrataApp {
     /// Hints over an empty window, centred in the editor area (not over the
     /// side bar, terminal or other panels); left out when that area is small.
     fn welcome(&self, ctx: &egui::Context) {
-        let Some(rect) = ctx.data(|d| d.get_temp::<Rect>(egui::Id::new(("panes-rect", self.link.id("panes"))))) else { return };
+        let Some(rect) = ctx.data(|d| d.get_temp::<Rect>(egui::Id::unique(("panes-rect", self.link.id("panes"))))) else { return };
         if rect.width() < 360.0 || rect.height() < 260.0 {
             return;
         }
@@ -2301,7 +2301,7 @@ impl StrataApp {
         let mut action = None;
         // Tabs that don't fit scroll (the mouse wheel scrolls them sideways);
         // an arrow at the end then lists them all. The current tab is kept in view.
-        let memory = egui::Id::new(("tab-strip", group, self.link.id("tabs")));
+        let memory = egui::Id::unique(("tab-strip", group, self.link.id("tabs")));
         let (last_shown, overflowed, last_w) = ui.ctx().data(|d| d.get_temp::<(Option<egui::Id>, bool, f32)>(memory)).unwrap_or_default();
         let shown_id = shown.map(|i| self.docs[i].view.id);
         // A new current tab, or the strip changed width (window resized, arrow shown).
@@ -2467,7 +2467,7 @@ impl StrataApp {
     fn panes(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let area = ui.max_rect();
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new(("panes-rect", self.link.id("panes"))), area));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique(("panes-rect", self.link.id("panes"))), area));
         let cells = self.layout.cells(area);
         let names = self.display_names();
         for n in &names {
@@ -2531,7 +2531,7 @@ impl StrataApp {
             }
         }
         #[cfg(test)]
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("test-tab-rects"), tab_rects.clone()));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("test-tab-rects"), tab_rects.clone()));
         self.drag_tab(&ctx, &tab_rects, &cells);
         for action in actions {
             match action {
@@ -2738,7 +2738,7 @@ impl StrataApp {
                     self.theme_menu_ui(ui);
                     measure(ui, 4);
                 }
-                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("status-bar-widths"), widths));
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("status-bar-widths"), widths));
                 // The message takes whatever room is left, cut short with … rather than overlapping.
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     // Messages quote file names and server text: markers, never raw.
@@ -2850,7 +2850,7 @@ impl eframe::App for StrataApp {
             }
         }
         if ctx.input(|i| !i.raw.hovered_files.is_empty()) {
-            let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
+            let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("drop")));
             let r = ctx.content_rect().shrink(12.0);
             let accent = self.docs[self.active].highlighter.caret();
             painter.rect_filled(r, 10.0, Color32::from_black_alpha(120));

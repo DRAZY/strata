@@ -180,7 +180,7 @@ pub fn bundled_fonts() -> (Arc<Font>, Arc<Font>) {
     static FONTS: std::sync::LazyLock<(Arc<Font>, Arc<Font>)> = std::sync::LazyLock::new(|| {
         let defs = egui::FontDefinitions::default();
         let get = |key: &str, name: &str| {
-            let data = defs.font_data.get(key).map(|f| f.font.to_vec()).unwrap_or_default();
+            let data = defs.font_data.get(key).map(|f| AsRef::<[u8]>::as_ref(&*f.font).to_vec()).unwrap_or_default();
             Arc::new(Font::parse(data, name).unwrap_or_else(|| panic!("bundled font {key} doesn't parse")))
         };
         let mut sans = Arc::try_unwrap(get("Ubuntu-Light", "Ubuntu-Light")).ok().expect("not shared yet");

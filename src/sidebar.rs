@@ -606,7 +606,7 @@ impl Sidebar {
     fn confirm_replace(&mut self, ctx: &egui::Context) -> Option<Action> {
         let (n, files, in_tabs) = self.confirm?;
         let (mut yes, mut no) = (false, false);
-        egui::Modal::new(egui::Id::new("replace-in-files-confirm")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("replace-in-files-confirm")).show(ctx, |ui| {
             ui.set_width(380.0);
             ui.label(RichText::new("Replace in Files").strong());
             ui.add_space(4.0);
@@ -640,7 +640,7 @@ impl Sidebar {
     fn confirm_delete(&mut self, ctx: &egui::Context) -> Option<Action> {
         let path = self.delete.clone()?;
         let (mut yes, mut no) = (false, false);
-        egui::Modal::new(egui::Id::new("sidebar-delete")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("sidebar-delete")).show(ctx, |ui| {
             ui.set_width(340.0);
             let name = path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned());
             crate::fonts::ensure_cjk(ui.ctx(), &name);
@@ -679,11 +679,11 @@ impl Sidebar {
         };
         let mut done = false;
         let mut cancel = false;
-        egui::Modal::new(egui::Id::new("sidebar-prompt")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("sidebar-prompt")).show(ctx, |ui| {
             ui.set_width(320.0);
             ui.label(RichText::new(title).strong());
             crate::fonts::ensure_cjk(ui.ctx(), &p.name);
-            let id = egui::Id::new("sidebar-prompt-name");
+            let id = egui::Id::unique("sidebar-prompt-name");
             let field = ui.add(egui::TextEdit::singleline(&mut p.name).id(id).desired_width(f32::INFINITY));
             // The field keeps the keyboard. A rename opens with the name
             // selected up to the extension, ready to be typed over.
@@ -817,7 +817,7 @@ impl Sidebar {
             ui.horizontal(|ui| {
                 let small = egui::TextStyle::Small.resolve(ui.style()).size;
                 ui.add_sized([(small * 4.4).max(48.0), 18.0], egui::Label::new(RichText::new(label).small().weak()));
-                let id = egui::Id::new(id);
+                let id = egui::Id::unique(id);
                 crate::find_history::keys(ui, id, history, text);
                 let r = crate::ctxmenu::text_field(ui, id, text, |ui, text| {
                     ui.add(egui::TextEdit::singleline(text).id(id).hint_text(hint).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY))

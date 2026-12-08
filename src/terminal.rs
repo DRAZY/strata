@@ -1133,7 +1133,7 @@ impl Panel {
             active: 0,
             visible: false,
             focus_next: false,
-            id: egui::Id::new("strata-terminal"),
+            id: egui::Id::unique("strata-terminal"),
             theme: None,
             body: None,
             tab_labels: Vec::new(),

@@ -808,7 +808,7 @@ fn readme_shots() {
         // Then the pointer rests on the problem.
         sh.run(&ctx, &mut app, 1, vec![Event::PointerMoved(pointer)]);
         let deadline = Instant::now() + Duration::from_secs(10);
-        while Instant::now() < deadline && ctx.memory(|m| m.area_rect(egui::Id::new("lsp-hover"))).is_none() {
+        while Instant::now() < deadline && ctx.memory(|m| m.area_rect(egui::Id::unique("lsp-hover"))).is_none() {
             sh.run(&ctx, &mut app, 1, vec![]);
             std::thread::sleep(Duration::from_millis(40));
         }

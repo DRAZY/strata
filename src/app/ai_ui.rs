@@ -482,7 +482,7 @@ impl StrataApp {
         let full = format!("{}\n\n{}", prepared.prompt.system, prepared.prompt.user);
         crate::fonts::ensure_cjk(ctx, &full);
         let screen = ctx.content_rect();
-        egui::Modal::new(egui::Id::new("ai-consent")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("ai-consent")).show(ctx, |ui| {
             ui.set_width((screen.width() - 80.0).clamp(320.0, 720.0));
             ui.label(RichText::new(format!("Send this to {}?", provider.destination())).strong().size(size * 1.1));
             ui.add_space(4.0);
@@ -600,7 +600,7 @@ impl StrataApp {
         let Some(provider) = &self.ai.test_confirm else { return };
         let (mut send, mut cancel) = (false, false);
         let host = provider.shown_host();
-        egui::Modal::new(egui::Id::new("ai-test-confirm")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("ai-test-confirm")).show(ctx, |ui| {
             ui.set_width(380.0);
             ui.label(RichText::new(format!("Test Connection sends your API key to {host} to check it.")).strong());
             ui.add_space(4.0);

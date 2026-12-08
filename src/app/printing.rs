@@ -139,7 +139,7 @@ impl StrataApp {
         let has_selection = d.editor.selections().iter().any(|s| !s.is_empty());
         let (mut go, mut cancel) = (false, false);
         let p = &mut self.print;
-        egui::Modal::new(egui::Id::new("print-dialog")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("print-dialog")).show(ctx, |ui| {
             ui.set_width(340.0);
             let title = match output {
                 Output::Viewer => format!("Print {name}"),

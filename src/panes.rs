@@ -81,7 +81,7 @@ impl Layout {
                 } else {
                     Rect::from_min_max(pos2(area.left(), at - GRIP / 2.0), pos2(area.right(), at + GRIP / 2.0))
                 };
-                let resp = ui.interact(grip, Id::new(("pane-divider", vertical, k)), Sense::drag());
+                let resp = ui.interact(grip, Id::unique(("pane-divider", vertical, k)), Sense::drag());
                 if resp.hovered() || resp.dragged() {
                     ui.ctx().set_cursor_icon(if vertical { CursorIcon::ResizeHorizontal } else { CursorIcon::ResizeVertical });
                 }

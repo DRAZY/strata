@@ -89,7 +89,7 @@ impl StrataApp {
             self.first_run.open = false;
             return;
         }
-        let area = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("panes-rect", self.link.id("panes"))))).unwrap_or_else(|| ctx.content_rect());
+        let area = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique(("panes-rect", self.link.id("panes"))))).unwrap_or_else(|| ctx.content_rect());
         let hl = &self.docs[self.active].highlighter;
         let (bg, accent) = (hl.background(), hl.accent());
         let size = self.ui_size();

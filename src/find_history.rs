@@ -268,7 +268,7 @@ mod tests {
     #[test]
     fn arrows_in_a_focused_field_recall_entries() {
         let ctx = egui::Context::default();
-        let id = Id::new("test-find-history-field");
+        let id = Id::unique("test-find-history-field");
         let mut text = String::new();
         let frame = |text: &mut String, events: Vec<egui::Event>| {
             let raw = egui::RawInput { events, ..Default::default() };

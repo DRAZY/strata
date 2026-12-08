@@ -367,7 +367,7 @@ impl StrataApp {
         crate::fonts::ensure_cjk(ctx, &ask.req.block.code);
         let screen = ctx.content_rect();
         let small = crate::fonts::secondary_size(size);
-        egui::Modal::new(egui::Id::new("run-code-block")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("run-code-block")).show(ctx, |ui| {
             ui.set_width((screen.width() - 80.0).clamp(320.0, 720.0));
             let title = if capture { "Run this code block and capture its output?" } else { "Run this code block?" };
             ui.label(egui::RichText::new(title).strong().size(size * 1.1));

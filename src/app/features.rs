@@ -354,11 +354,11 @@ impl StrataApp {
         let mut open = self.about_open;
         let mut show_licenses = false;
         egui::Window::new("About Strata").open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-            let icon = ctx.data_mut(|d| d.get_temp::<egui::TextureHandle>(egui::Id::new("about-icon"))).unwrap_or_else(|| {
+            let icon = ctx.data_mut(|d| d.get_temp::<egui::TextureHandle>(egui::Id::unique("about-icon"))).unwrap_or_else(|| {
                 let data = eframe::icon_data::from_png_bytes(include_bytes!("../../assets/icon-app.png")).expect("bundled icon");
                 let image = egui::ColorImage::from_rgba_unmultiplied([data.width as usize, data.height as usize], &data.rgba);
                 let tex = ctx.load_texture("about-icon", image, egui::TextureOptions::LINEAR);
-                ctx.data_mut(|d| d.insert_temp(egui::Id::new("about-icon"), tex.clone()));
+                ctx.data_mut(|d| d.insert_temp(egui::Id::unique("about-icon"), tex.clone()));
                 tex
             });
             ui.set_max_width(340.0);

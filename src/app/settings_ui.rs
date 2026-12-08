@@ -391,7 +391,7 @@ struct Look {
 }
 
 fn search_id() -> egui::Id {
-    egui::Id::new("settings-search")
+    egui::Id::unique("settings-search")
 }
 
 /// The settings shown: the search's matches, or the current category.
@@ -577,7 +577,7 @@ fn row(state: &mut SettingsUi, ui: &mut egui::Ui, m: &'static Meta, values: &Map
 fn control(state: &mut SettingsUi, ui: &mut egui::Ui, m: &'static Meta, value: &Value, look: &Look, changes: &mut Vec<Change>) {
     let size = look.ui_size;
     let key = m.key;
-    let id = egui::Id::new(("settings-control", key));
+    let id = egui::Id::unique(("settings-control", key));
     let set = |value: Value| Change::Set { key, value, persist: true };
     let w = ui.available_width();
     match m.control {
@@ -799,7 +799,7 @@ fn short(v: &Value) -> String {
 /// A single-line field that commits when it loses focus (Enter or Tab):
 /// returns the new text then. `draft` text is kept while typing.
 fn text_field(ui: &mut egui::Ui, drafts: &mut HashMap<&'static str, String>, key: &'static str, current: &str, width: f32, mono: bool) -> Option<String> {
-    let id = egui::Id::new(("settings-text", key));
+    let id = egui::Id::unique(("settings-text", key));
     let mut text = drafts.get(key).cloned().unwrap_or_else(|| current.to_owned());
     let mut edit = egui::TextEdit::singleline(&mut text).id(id).desired_width(width);
     if mono {
@@ -820,7 +820,7 @@ fn text_field(ui: &mut egui::Ui, drafts: &mut HashMap<&'static str, String>, key
 
 /// The "Add…" field under a list: returns the text when Enter is pressed.
 fn add_field(ui: &mut egui::Ui, drafts: &mut HashMap<&'static str, String>, key: &'static str, hint: &str, width: f32) -> Option<String> {
-    let id = egui::Id::new(("settings-add", key));
+    let id = egui::Id::unique(("settings-add", key));
     let mut text = drafts.get(key).cloned().unwrap_or_default();
     let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).hint_text(hint).desired_width(width));
     let entered = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
@@ -846,7 +846,7 @@ fn toggle(ui: &mut egui::Ui, on: &mut bool, accent: Color32) -> egui::Response {
         *on = !*on;
         r.mark_changed();
     }
-    r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, ui.is_enabled(), *on, ""));
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), *on, ""));
     if ui.is_rect_visible(rect) {
         let t = ui.ctx().animate_bool_responsive(r.id, *on);
         let visuals = ui.style().interact_selectable(&r, *on);

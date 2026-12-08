@@ -549,7 +549,7 @@ impl StrataApp {
         let small = crate::fonts::secondary_size(size);
         let screen = ctx.content_rect();
         let (mut allow, mut deny) = (false, false);
-        egui::Modal::new(egui::Id::new("plugin-consent")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("plugin-consent")).show(ctx, |ui| {
             ui.set_width((screen.width() - 80.0).clamp(320.0, 640.0));
             ui.label(RichText::new(format!("Allow the {} plugin to run?", shown(&mf.title))).strong().size(size * 1.1));
             ui.add_space(4.0);
@@ -606,7 +606,7 @@ impl StrataApp {
         let Some(name) = self.plugins.removing.clone() else { return };
         let title = self.plugin_title(&name);
         let (mut remove, mut cancel) = (false, false);
-        egui::Modal::new(egui::Id::new("plugin-remove")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("plugin-remove")).show(ctx, |ui| {
             ui.set_width(420.0);
             ui.label(RichText::new(format!("Remove {}?", shown(&title))).strong());
             ui.add(egui::Label::new("Its copy in Strata's settings folder is deleted and what you allowed it is forgotten. Its own data (in the PluginData folder) stays.").wrap());

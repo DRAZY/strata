@@ -164,7 +164,7 @@ mod tests {
     #[test]
     fn field_edits_follow_the_selection() {
         let ctx = egui::Context::default();
-        let id = Id::new("t");
+        let id = Id::unique("t");
         let mut text = String::from("héllo world");
         let set = |a: usize, b: usize| {
             let mut s = egui::TextEdit::load_state(&ctx, id).unwrap_or_default();
