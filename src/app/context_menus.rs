@@ -507,8 +507,8 @@ impl StrataApp {
                 }
                 let rect = match dev.what.as_str() {
                     "gutter" => self.context.rects.iter().find(|(w, _)| *w == "editor").map(|(_, r)| *r),
-                    "find" => ctx.read_response(Id::new("find-query")).map(|r| r.rect),
-                    "palette" => ctx.read_response(Id::new("palette-query")).map(|r| r.rect),
+                    "find" => ctx.read_response(Id::unique("find-query")).map(|r| r.rect),
+                    "palette" => ctx.read_response(Id::unique("palette-query")).map(|r| r.rect),
                     what => self.context.rects.iter().find(|(w, _)| *w == what).map(|(_, r)| *r),
                 };
                 let Some(rect) = rect else { return };
@@ -791,14 +791,14 @@ mod tests {
         app.find.query.text = "needle".into();
         frame(&mut app, &ctx, vec![]);
         frame(&mut app, &ctx, vec![]);
-        let field = ctx.read_response(Id::new("find-query")).unwrap().rect;
+        let field = ctx.read_response(Id::unique("find-query")).unwrap().rect;
         let menu = open_menu(&mut app, &ctx, field.center());
         assert!(item(&menu, "Copy").2, "the bar opens with its text selected");
         choose(&mut app, &ctx, &menu, "Copy");
         assert_eq!(copied(&ctx).as_deref(), Some("needle"));
-        let mut state = egui::TextEdit::load_state(&ctx, Id::new("find-query")).unwrap();
+        let mut state = egui::TextEdit::load_state(&ctx, Id::unique("find-query")).unwrap();
         state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(6))));
-        egui::TextEdit::store_state(&ctx, Id::new("find-query"), state);
+        egui::TextEdit::store_state(&ctx, Id::unique("find-query"), state);
         let menu = open_menu(&mut app, &ctx, field.center());
         assert!(!item(&menu, "Copy").2, "nothing selected");
         choose(&mut app, &ctx, &menu, "Select All");
@@ -816,7 +816,7 @@ mod tests {
         app.open_palette(&ctx, crate::palette::Mode::Commands, "toggle");
         frame(&mut app, &ctx, vec![]);
         frame(&mut app, &ctx, vec![]);
-        let field = ctx.read_response(Id::new("palette-query")).unwrap().rect;
+        let field = ctx.read_response(Id::unique("palette-query")).unwrap().rect;
         let menu = open_menu(&mut app, &ctx, field.center());
         choose(&mut app, &ctx, &menu, "Select All");
         assert!(app.palette.open, "using the field's menu keeps the palette open");
