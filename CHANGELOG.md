@@ -6,6 +6,25 @@ All notable changes to Strata are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-08
+
+### Added
+
+- **Graphics backend setting** (`gpu_backend`, Settings window: Graphics
+  backend). Choose Automatic, DirectX 12, Vulkan or OpenGL. It applies on the
+  next start. Automatic skips a backend that crashed the app during its last
+  start (on Windows it tries DirectX 12, then OpenGL).
+
+### Fixed
+
+- Strata could exit without a window on some Windows graphics drivers. Under
+  Automatic it now recovers by itself on the next start.
+
+### Changed
+
+- Updated `serde_json` to 1.0.157, which fixes two security advisories
+  (RUSTSEC-2026-0649, RUSTSEC-2026-0650).
+
 ## [2.0.4] - 2026-12-06
 
 ### Security
@@ -499,7 +518,8 @@ The first public release candidate. Everything below is new.
   Indic and other shaped scripts) and right-to-left text are not fully laid
   out.
 
-[Unreleased]: https://github.com/DRAZY/strata/compare/v2.0.4...HEAD
+[Unreleased]: https://github.com/DRAZY/strata/compare/v2.0.5...HEAD
+[2.0.5]: https://github.com/DRAZY/strata/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/DRAZY/strata/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/DRAZY/strata/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/DRAZY/strata/compare/v2.0.1...v2.0.2
