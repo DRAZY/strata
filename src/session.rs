@@ -28,6 +28,9 @@ pub struct Settings {
     /// Menus, tabs, sidebar and panels.
     pub ui_font_face: String,
     pub ui_font_size: f32,
+    /// Graphics backend: "auto" (the app's choice), "dx12", "vulkan" or "gl".
+    /// Read before the window opens, so a change applies on the next launch.
+    pub gpu_backend: String,
     /// "line", "block" or "underline".
     pub caret_style: String,
     /// "blink", "smooth" (fades) or "solid".
@@ -184,6 +187,7 @@ impl Default for Settings {
             font_face: String::new(),
             ui_font_face: String::new(),
             ui_font_size: crate::fonts::DEFAULT_UI_SIZE,
+            gpu_backend: "auto".into(),
             caret_style: "line".into(),
             caret_blink: "blink".into(),
             caret_width: 2.0,
