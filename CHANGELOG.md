@@ -6,6 +6,17 @@ All notable changes to Strata are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0-rc.1] - 2026-12-08
+
+Release candidate for testing. Not offered to stable users.
+
+### Changed
+
+- Moved to egui and eframe 0.37. Interface icons keep drawing (the emoji and
+  icon fonts are enabled).
+- Right-clicking a find or palette field and choosing Copy copies the
+  selection again, which 0.37 had dropped.
+
 ## [2.0.5] - 2026-12-08
 
 ### Added
