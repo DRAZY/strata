@@ -89,7 +89,10 @@ PREVIOUS=$(gh release view -R "$REPO" --json tagName --jq .tagName 2>/dev/null |
 case "$VERSION" in *-*) KIND="--prerelease" ;; *) KIND="--latest" ;; esac
 gh release create "$TAG" -R "$REPO" --target main $KIND $DRAFT \
   --title "Strata $VERSION" --notes-file "$BODY" \
-  dist/Strata-"$VERSION"-* dist/latest.json
+  dist/Strata-"$VERSION"-universal.dmg dist/Strata-"$VERSION"-universal.app.zip \
+  dist/Strata-"$VERSION"-arm64.dmg dist/Strata-"$VERSION"-arm64.app.zip \
+  dist/Strata-"$VERSION"-windows-x64.zip \
+  dist/Strata-"$VERSION"-*.sha256 dist/latest.json
 rm -f "$NOTES" "$BODY"
 
 if [ -z "$DRAFT" ] && [ "$KIND" = "--latest" ]; then
