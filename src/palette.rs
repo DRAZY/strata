@@ -388,7 +388,7 @@ impl Palette {
         let mut clicked_outside = false;
         // A click while the query field's context menu is open is that menu's.
         let menu_open = egui::Popup::is_any_open(ctx);
-        let area = egui::Area::new(egui::Id::new("palette"))
+        let area = egui::Area::new(egui::Id::unique("palette"))
             .order(egui::Order::Foreground)
             .fixed_pos(egui::pos2(screen.center().x - width / 2.0, screen.top() + 44.0))
             .show(ctx, |ui| {
@@ -401,7 +401,7 @@ impl Palette {
                         Mode::Syntax => "Syntax",
                         Mode::Choice => self.choice_hint.as_str(),
                     };
-                    let id = egui::Id::new("palette-query");
+                    let id = egui::Id::unique("palette-query");
                     crate::fonts::ensure_cjk(ui.ctx(), &self.text);
                     let field = crate::ctxmenu::text_field(ui, id, &mut self.text, |ui, text| {
                         ui.add(egui::TextEdit::singleline(text).id(id).hint_text(hint).font(FontId::proportional((base + 2.0).max(16.0))).desired_width(f32::INFINITY).margin(vec2(8.0, 6.0)))
@@ -690,7 +690,7 @@ mod tests {
                 .textures_delta
                 .clear();
             }
-            (p.rows.len(), ectx.memory(|m| m.area_rect(egui::Id::new("palette"))).unwrap().height())
+            (p.rows.len(), ectx.memory(|m| m.area_rect(egui::Id::unique("palette"))).unwrap().height())
         };
         // Rows as the panel draws them, with spacing between; the list is at
         // most twelve rows tall (and scrolls past that).

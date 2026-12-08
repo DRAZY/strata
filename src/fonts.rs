@@ -45,7 +45,7 @@ pub fn ensure_cjk(ctx: &Context, text: &str) {
     if text.is_ascii() || !text.chars().any(is_cjk) {
         return;
     }
-    let loaded = Id::new("strata-cjk-fonts");
+    let loaded = Id::unique("strata-cjk-fonts");
     if ctx.data(|d| d.get_temp::<bool>(loaded).is_some()) {
         return;
     }
@@ -238,7 +238,7 @@ pub fn apply(ctx: &Context, editor: Option<&FontSource>, ui: Option<&FontSource>
     let (defs, errors) = definitions(editor, ui);
     ctx.set_fonts(defs);
     // CJK fallbacks were part of the old set; load them again when needed.
-    ctx.data_mut(|d| d.remove::<bool>(Id::new("strata-cjk-fonts")));
+    ctx.data_mut(|d| d.remove::<bool>(Id::unique("strata-cjk-fonts")));
     errors
 }
 

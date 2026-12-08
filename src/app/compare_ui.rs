@@ -360,7 +360,7 @@ mod tests {
         let mut app = StrataApp::new(Some(b.clone()), None);
         app.compare_with_file(0, &a);
         assert!(app.docs[app.active].compare.is_some());
-        let loaded = || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("strata-cjk-fonts")).is_some());
+        let loaded = || ctx.data(|d| d.get_temp::<bool>(egui::Id::unique("strata-cjk-fonts")).is_some());
         assert!(!loaded());
         for _ in 0..3 {
             super::super::ui_tests::frame(&mut app, &ctx, vec![]);

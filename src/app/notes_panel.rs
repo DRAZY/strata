@@ -676,7 +676,7 @@ impl StrataApp {
         let (pivot, at) = if up { (egui::Align2::LEFT_BOTTOM, caret.left_top() + egui::vec2(-4.0, -2.0)) } else { (egui::Align2::LEFT_TOP, caret.left_bottom() + egui::vec2(-4.0, 2.0)) };
         let mut chosen = None;
         let selected = c.selected;
-        egui::Area::new(egui::Id::new("note-link-completions")).order(egui::Order::Foreground).pivot(pivot).fixed_pos(at).constrain(false).show(ctx, |ui| {
+        egui::Area::new(egui::Id::unique("note-link-completions")).order(egui::Order::Foreground).pivot(pivot).fixed_pos(at).constrain(false).show(ctx, |ui| {
             egui::Frame::popup(ui.style()).inner_margin(4.0).show(ui, |ui| {
                 egui::ScrollArea::vertical().max_height((room - 16.0).clamp(row_h, row_h * 10.0 + 8.0)).show(ui, |ui| {
                     let width = (screen.width() * 0.45).clamp(260.0, 560.0);
@@ -721,7 +721,7 @@ impl StrataApp {
         let keep = match dialog {
             Dialog::Create { root, path, link } => {
                 let (mut yes, mut no) = (false, false);
-                egui::Modal::new(egui::Id::new("notes-create")).show(ctx, |ui| {
+                egui::Modal::new(egui::Id::unique("notes-create")).show(ctx, |ui| {
                     ui.set_width(380.0);
                     crate::fonts::ensure_cjk(ui.ctx(), &link);
                     ui.label(RichText::new(crate::hidden::plain(&format!("Create “{link}”?")).into_owned()).strong());
@@ -748,11 +748,11 @@ impl StrataApp {
                     Naming::FromTemplate(t) => format!("New note from “{}”", t.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned())),
                     Naming::Rename(p) => format!("Rename “{}” to", p.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned())),
                 };
-                egui::Modal::new(egui::Id::new("notes-name")).show(ctx, |ui| {
+                egui::Modal::new(egui::Id::unique("notes-name")).show(ctx, |ui| {
                     ui.set_width(360.0);
                     ui.label(RichText::new(title).strong());
                     crate::fonts::ensure_cjk(ui.ctx(), &name);
-                    let id = egui::Id::new("notes-name-field");
+                    let id = egui::Id::unique("notes-name-field");
                     let field = ui.add(egui::TextEdit::singleline(&mut name).id(id).desired_width(f32::INFINITY));
                     // The field keeps the keyboard; the name it opens with is
                     // selected, ready to be typed over.
@@ -788,7 +788,7 @@ impl StrataApp {
             Dialog::TrashCopy { root, path, original, expected } => {
                 let (mut yes, mut no) = (false, false);
                 let trash = crate::trash::trash_name();
-                egui::Modal::new(egui::Id::new("notes-trash-copy")).show(ctx, |ui| {
+                egui::Modal::new(egui::Id::unique("notes-trash-copy")).show(ctx, |ui| {
                     ui.set_width(380.0);
                     let name = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
                     crate::fonts::ensure_cjk(ui.ctx(), &name);
@@ -859,7 +859,7 @@ impl StrataApp {
         let from_name = without_md(plan.from_rel.rsplit('/').next().unwrap_or(&plan.from_rel)).to_owned();
         let to_name = without_md(plan.to_rel.rsplit('/').next().unwrap_or(&plan.to_rel)).to_owned();
         let size = self.ui_size();
-        egui::Modal::new(egui::Id::new("notes-update-links")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("notes-update-links")).show(ctx, |ui| {
             ui.set_width((ctx.content_rect().width() - 80.0).clamp(320.0, 720.0));
             crate::fonts::ensure_cjk(ui.ctx(), &from_name);
             crate::fonts::ensure_cjk(ui.ctx(), &to_name);

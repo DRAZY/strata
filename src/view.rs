@@ -307,7 +307,7 @@ impl Metrics {
 impl EditorView {
     pub fn new() -> Self {
         Self {
-            id: Id::new("strata-editor"),
+            id: Id::unique("strata-editor"),
             scroll: Vec2::ZERO,
             font_size: 14.0,
             line_spacing: (1.0, 0.0, 0.0),

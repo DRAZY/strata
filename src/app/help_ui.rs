@@ -558,7 +558,7 @@ fn contents(h: &mut HelpState, ui: &mut egui::Ui, hl: &crate::highlight::Highlig
                 area = area.vertical_scroll_offset(y);
             }
             let out = area.show(ui, |ui| h.render.show(ui, hl, font_size, &blocks));
-            h.scroll = out.state.offset.y;
+            h.scroll = out.state.unclamped_offset().y;
             let frame = out.inner;
             h.headings = frame.headings;
             clicked = frame.clicked;
@@ -610,11 +610,11 @@ fn contents(h: &mut HelpState, ui: &mut egui::Ui, hl: &crate::highlight::Highlig
 }
 
 fn search_id() -> egui::Id {
-    egui::Id::new("strata-help-search")
+    egui::Id::unique("strata-help-search")
 }
 
 fn content_id() -> egui::Id {
-    egui::Id::new("strata-help-content")
+    egui::Id::unique("strata-help-content")
 }
 
 fn mix(a: Color32, b: Color32, t: f32) -> Color32 {

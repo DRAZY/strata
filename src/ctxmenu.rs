@@ -51,11 +51,13 @@ pub fn clipboard_text() -> Option<String> {
 pub fn text_field(ui: &mut Ui, id: Id, text: &mut String, add: impl FnOnce(&mut Ui, &mut String) -> Response) -> Response {
     let ctx = ui.ctx().clone();
     let right_press = ui.input(|i| i.pointer.button_pressed(egui::PointerButton::Secondary));
-    let before = right_press.then(|| egui::TextEdit::load_state(&ctx, id)).flatten();
+    // Remember a selection before any menu click; the release that picks a menu
+    // item lands outside the field, and egui collapses the caret there.
+    let menu_up = egui::Popup::is_any_open(&ctx);
+    let before = (right_press || menu_up).then(|| egui::TextEdit::load_state(&ctx, id)).flatten();
     let resp = add(ui, text);
-    // egui moves the caret on any button press; put a selection back.
+    // egui moves the caret on any button press or release; put the selection back.
     if let Some(state) = before
-        && resp.hovered()
         && state.cursor.char_range().is_some_and(|r| !r.is_empty())
     {
         egui::TextEdit::store_state(&ctx, id, state);
@@ -164,7 +166,7 @@ mod tests {
     #[test]
     fn field_edits_follow_the_selection() {
         let ctx = egui::Context::default();
-        let id = Id::new("t");
+        let id = Id::unique("t");
         let mut text = String::from("héllo world");
         let set = |a: usize, b: usize| {
             let mut s = egui::TextEdit::load_state(&ctx, id).unwrap_or_default();

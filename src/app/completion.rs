@@ -395,7 +395,7 @@ impl Completion {
         let row_h = font.size + 8.0;
         let mut chosen = None;
         // Below the caret, or above it when there's more room there: never over its line.
-        let id = egui::Id::new("completions");
+        let id = egui::Id::unique("completions");
         let screen = ctx.content_rect();
         let spacing = ctx.global_style().spacing.item_spacing.y;
         let wanted = self.items.len().min(MAX_ITEMS) as f32 * (row_h + spacing) + 16.0;

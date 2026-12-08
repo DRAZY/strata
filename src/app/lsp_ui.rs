@@ -1413,7 +1413,7 @@ impl StrataApp {
         let (pivot, at) = if below { (egui::Align2::LEFT_TOP, b.at.anchor + vec2(0.0, 4.0)) } else { (egui::Align2::LEFT_BOTTOM, b.at.anchor - vec2(0.0, size * 1.6 + 6.0)) };
         // The information arriving under problems already shown: measure again, or the box keeps its old height.
         let grow = std::mem::take(&mut b.grow);
-        let resp = egui::Area::new(egui::Id::new("lsp-hover")).order(egui::Order::Foreground).pivot(pivot).fixed_pos(at).constrain(true).sizing_pass(grow).show(ctx, |ui| {
+        let resp = egui::Area::new(egui::Id::unique("lsp-hover")).order(egui::Order::Foreground).pivot(pivot).fixed_pos(at).constrain(true).sizing_pass(grow).show(ctx, |ui| {
             egui::Frame::popup(ui.style()).inner_margin(8.0).show(ui, |ui| {
                 ui.set_max_width(560.0f32.min(screen.width() - 32.0));
                 egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
@@ -1461,7 +1461,7 @@ impl StrataApp {
             at = r.end;
         }
         crate::hidden::append(&mut job, &s.label[at..], 0.0, egui::TextFormat::simple(font, fg));
-        egui::Area::new(egui::Id::new("lsp-signature")).order(egui::Order::Foreground).pivot(egui::Align2::LEFT_BOTTOM).fixed_pos(caret.left_top() - vec2(4.0, 2.0)).constrain(true).interactable(false).show(ctx, |ui| {
+        egui::Area::new(egui::Id::unique("lsp-signature")).order(egui::Order::Foreground).pivot(egui::Align2::LEFT_BOTTOM).fixed_pos(caret.left_top() - vec2(4.0, 2.0)).constrain(true).interactable(false).show(ctx, |ui| {
             egui::Frame::popup(ui.style()).inner_margin(6.0).show(ui, |ui| {
                 ui.set_max_width(640.0);
                 ui.label(job);
@@ -1476,7 +1476,7 @@ impl StrataApp {
             self.lsp.rename_box = None;
             return;
         }
-        let id = egui::Id::new("lsp-rename");
+        let id = egui::Id::unique("lsp-rename");
         let mut submit = false;
         let mut cancel = false;
         egui::Area::new(id.with("area")).order(egui::Order::Foreground).fixed_pos(b.anchor + vec2(-4.0, 4.0)).constrain(true).show(ctx, |ui| {
@@ -1932,7 +1932,7 @@ mod tests {
         app.run(&ctx, Cmd::LspHover);
         wait(&mut app, &ctx, "hover info", |a| a.lsp.hover.shown.as_ref().and_then(|b| b.info.as_ref()).is_some_and(|i| i.contains("Hover for `thing`")));
         frame(&mut app, &ctx, vec![]);
-        assert!(ctx.memory(|m| m.area_rect(egui::Id::new("lsp-hover"))).is_some(), "drawn");
+        assert!(ctx.memory(|m| m.area_rect(egui::Id::unique("lsp-hover"))).is_some(), "drawn");
         // Typing closes it.
         frame(&mut app, &ctx, vec![press(egui::Key::ArrowRight, Modifiers::NONE)]);
         frame(&mut app, &ctx, vec![]);
@@ -2578,7 +2578,7 @@ mod tests {
         frame(&mut app, &ctx, vec![]);
         let caret = app.docs[0].view.caret_rect().unwrap();
         assert!(caret.left() > 700.0, "the cursor is near the right edge ({caret:?})");
-        let list = ctx.memory(|m| m.area_rect(egui::Id::new("completions"))).unwrap();
+        let list = ctx.memory(|m| m.area_rect(egui::Id::unique("completions"))).unwrap();
         assert!(list.right() <= 1000.0 - 4.0 && list.left() >= 0.0, "{list:?}");
         // The long signature is cut short rather than clipped by the window.
         let out = frame(&mut app, &ctx, vec![]);

@@ -251,7 +251,7 @@ fn show_open_files_lists_one_tab_and_shows_the_side_bar() {
 }
 
 fn tab_rects(ctx: &Context) -> Vec<(usize, Rect)> {
-    ctx.data(|d| d.get_temp::<Vec<(usize, Rect)>>(egui::Id::new("test-tab-rects"))).unwrap_or_default()
+    ctx.data(|d| d.get_temp::<Vec<(usize, Rect)>>(egui::Id::unique("test-tab-rects"))).unwrap_or_default()
 }
 
 #[test]
@@ -283,13 +283,13 @@ fn the_tab_strip_follows_the_current_tab_and_the_wheel() {
     let before = tab_rects(&ctx)[0].1.left();
     let over = egui::pos2(300.0, 40.0);
     frame_sized(&mut app, &ctx, size, vec![Event::PointerMoved(over)]);
-    frame_sized(&mut app, &ctx, size, vec![Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -200.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move }]);
+    frame_sized(&mut app, &ctx, size, vec![Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -200.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel }]);
     for _ in 0..10 {
         frame_sized(&mut app, &ctx, size, vec![]);
     }
     assert!(tab_rects(&ctx)[0].1.left() < before - 50.0, "{before} → {}", tab_rects(&ctx)[0].1.left());
     // The overflow list is offered.
-    let overflow = egui::Id::new(("tab-strip", 0usize, app.link.id("tabs")));
+    let overflow = egui::Id::unique(("tab-strip", 0usize, app.link.id("tabs")));
     assert!(ctx.data(|d| d.get_temp::<(Option<egui::Id>, bool, f32)>(overflow)).is_some_and(|(_, o, _)| o));
 }
 
@@ -309,7 +309,7 @@ fn completions_near_the_bottom_open_above_the_caret() {
         frame(&mut app, &ctx, vec![]);
     }
     let caret = app.docs[0].view.caret_rect().expect("caret on screen");
-    let popup = ctx.memory(|m| m.area_rect(egui::Id::new("completions"))).expect("the list is up");
+    let popup = ctx.memory(|m| m.area_rect(egui::Id::unique("completions"))).expect("the list is up");
     assert!(popup.bottom() <= caret.top() + 0.5, "{popup:?} vs caret {caret:?}");
     // At the top of a file it opens below.
     let mut app = StrataApp::new(None, None);
@@ -323,7 +323,7 @@ fn completions_near_the_bottom_open_above_the_caret() {
         frame(&mut app, &ctx, vec![]);
     }
     let caret = app.docs[0].view.caret_rect().expect("caret on screen");
-    let popup = ctx.memory(|m| m.area_rect(egui::Id::new("completions"))).expect("the list is up");
+    let popup = ctx.memory(|m| m.area_rect(egui::Id::unique("completions"))).expect("the list is up");
     assert!(popup.top() >= caret.bottom() - 0.5, "{popup:?} vs caret {caret:?}");
 }
 
@@ -376,7 +376,7 @@ fn welcome_hints_stay_in_the_editor_area() {
     for _ in 0..3 {
         out = frame(&mut app, &ctx, vec![]);
     }
-    let panes = ctx.data(|d| d.get_temp::<Rect>(egui::Id::new(("panes-rect", app.link.id("panes"))))).unwrap();
+    let panes = ctx.data(|d| d.get_temp::<Rect>(egui::Id::unique(("panes-rect", app.link.id("panes"))))).unwrap();
     let shown = welcome_rects(&out);
     assert!(!shown.is_empty(), "the hints show in a roomy window");
     for r in shown {
@@ -506,7 +506,7 @@ fn idle_frames_skip_menus_title_and_git_marks() {
 
 #[test]
 fn cjk_file_names_load_the_cjk_fonts() {
-    let loaded = |ctx: &Context| ctx.data(|d| d.get_temp::<bool>(egui::Id::new("strata-cjk-fonts")).is_some());
+    let loaded = |ctx: &Context| ctx.data(|d| d.get_temp::<bool>(egui::Id::unique("strata-cjk-fonts")).is_some());
     let dir = temp_dir("cjk");
     let file = dir.join("中文文件名.rs");
     std::fs::write(&file, "fn main() {}\n").unwrap();
@@ -793,7 +793,7 @@ fn the_markdown_preview_scrolls_smoothly_with_the_editor() {
     let (mut still, mut biggest) = (0, 0.0f32);
     for _ in 0..200 {
         // A trackpad's few points a frame, over the editor.
-        let wheel = Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -4.0), phase: egui::TouchPhase::Move, modifiers: Modifiers::NONE };
+        let wheel = Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -4.0), phase: egui::TouchPhase::Move, modifiers: Modifiers::NONE, source: egui::MouseWheelSource::Trackpad };
         let now = ys(&frame(&mut app, &ctx, vec![Event::PointerMoved(egui::pos2(250.0, 300.0)), wheel]));
         let mut moved: Vec<f32> = now.iter().filter_map(|(t, y)| last.get(t).map(|l| y - l)).collect();
         moved.sort_by(f32::total_cmp);

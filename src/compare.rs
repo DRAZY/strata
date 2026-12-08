@@ -650,7 +650,7 @@ impl Compare {
         if let Some(k) = fit.summary {
             let r = ui.painter().text(pos2(inner.left(), bar.center().y), Align2::LEFT_CENTER, &summaries[k], small.clone(), fg);
             if k > 0 {
-                ui.interact(r, ui.id().with("compare-summary"), Sense::hover()).on_hover_text(&summaries[0]);
+                ui.interact(r, ui.scope_id().with("compare-summary"), Sense::hover()).on_hover_text(&summaries[0]);
             }
         }
         ui.scope_builder(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
@@ -1140,7 +1140,7 @@ mod tests {
         let mut c = Compare::new("one\ntwo\nthree\n", "a.txt".into(), "Plain Text", "b.txt".into());
         let mut ed = editor("one\n2\nthree\nfour\n");
         let mut hl = Highlighter::new();
-        let id = Id::new("compare-test");
+        let id = Id::unique("compare-test");
         let mut frame = |c: &mut Compare, ed: &mut Editor, events: Vec<Event>| {
             let input = egui::RawInput { events, screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(900.0, 500.0))), ..Default::default() };
             let mut out = ctx.run_ui(input, |ui| {
@@ -1168,7 +1168,7 @@ mod tests {
                 c.review = review.then(|| "fruits.txt".into());
                 let mut ed = editor("one\n2\nthree\nfour\nfive\n");
                 let mut hl = Highlighter::new();
-                let id = Id::new("compare-test");
+                let id = Id::unique("compare-test");
                 let mut texts = Vec::new();
                 for step in 0..3 {
                     let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 400.0))), ..Default::default() };

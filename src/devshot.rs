@@ -5,6 +5,7 @@
 //! frame: a run of text, or a Tab key for each `\t` (e.g. to show a snippet).
 
 use std::io::Write;
+use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
 pub struct DevShot {
@@ -14,6 +15,8 @@ pub struct DevShot {
     typing: Option<Vec<egui::Event>>,
     /// Another window takes the screenshot.
     off: bool,
+    /// Filled by the screenshot callback; written out on a later frame.
+    shot: Arc<Mutex<Option<Arc<egui::ColorImage>>>>,
 }
 
 impl DevShot {
@@ -53,14 +56,11 @@ impl DevShot {
         let delay: f64 = crate::dev::var("STRATA_SCREENSHOT_DELAY").and_then(|d| d.parse().ok()).unwrap_or(0.0);
         if self.frames >= 10 && !pending && ctx.input(|i| i.time) >= delay && !self.requested {
             self.requested = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+            let slot = self.shot.clone();
+            let callback = egui::ScreenshotCallback::new(move |image| *slot.lock().unwrap() = Some(image));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(callback));
         }
-        let image = ctx.input(|i| {
-            i.raw.events.iter().find_map(|e| match e {
-                egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                _ => None,
-            })
-        });
+        let image = self.shot.lock().unwrap().take();
         if let Some(image) = image {
             let [w, h] = image.size;
             let mut out = std::io::BufWriter::new(std::fs::File::create(&path).expect("screenshot path"));

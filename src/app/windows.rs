@@ -71,7 +71,7 @@ pub(crate) struct Requests {
 impl Link {
     /// An egui id for a panel of this window.
     pub fn id(&self, name: &str) -> egui::Id {
-        egui::Id::new((name, self.salt))
+        egui::Id::unique((name, self.salt))
     }
 
     /// `path` is open in another window: ask for it to come forward there.
