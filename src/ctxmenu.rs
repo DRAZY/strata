@@ -58,6 +58,7 @@ pub fn text_field(ui: &mut Ui, id: Id, text: &mut String, add: impl FnOnce(&mut 
     let resp = add(ui, text);
     // egui moves the caret on any button press or release; put the selection back.
     if let Some(state) = before
+        && (right_press && resp.hovered() || menu_up)
         && state.cursor.char_range().is_some_and(|r| !r.is_empty())
     {
         egui::TextEdit::store_state(&ctx, id, state);

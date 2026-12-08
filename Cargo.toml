@@ -1,6 +1,6 @@
 [package]
 name = "strata"
-version = "2.0.5"
+version = "2.1.0"
 edition = "2024"
 license = "MIT"
 description = "A fast, open-source code and text editor, written in Rust"
@@ -10,7 +10,7 @@ keywords = ["editor", "text-editor", "code-editor", "egui"]
 categories = ["text-editors"]
 
 [dependencies]
-eframe = { version = "0.37.0", default-features = false, features = ["wgpu", "default_fonts", "accesskit", "wayland", "x11", "links"] }
+eframe = { version = "0.37.0", default-features = false, features = ["wgpu", "default_fonts", "accesskit", "wayland", "x11", "links", "clipboard"] }
 egui = { version = "0.37.0", features = ["monochrome_emoji_fonts"] }
 ignore = "0.4.33"
 regex = "1.13.1"
