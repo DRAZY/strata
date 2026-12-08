@@ -6,14 +6,18 @@ All notable changes to Strata are recorded here. The format follows
 
 ## [Unreleased]
 
-## [2.1.0-rc.1] - 2026-12-08
-
-Release candidate for testing. Not offered to stable users.
+## [2.1.0] - 2026-12-08
 
 ### Changed
 
 - Moved to egui and eframe 0.37. Interface icons keep drawing (the emoji and
   icon fonts are enabled).
+
+### Fixed
+
+- Copy and Paste in the Find and palette fields reach the system clipboard
+  again. The 0.37 build had left clipboard support out, so Copy kept the text
+  inside Strata and Paste pasted whatever was copied before.
 - Right-clicking a find or palette field and choosing Copy copies the
   selection again, which 0.37 had dropped.
 
@@ -529,7 +533,8 @@ The first public release candidate. Everything below is new.
   Indic and other shaped scripts) and right-to-left text are not fully laid
   out.
 
-[Unreleased]: https://github.com/DRAZY/strata/compare/v2.0.5...HEAD
+[Unreleased]: https://github.com/DRAZY/strata/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/DRAZY/strata/compare/v2.0.5...v2.1.0
 [2.0.5]: https://github.com/DRAZY/strata/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/DRAZY/strata/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/DRAZY/strata/compare/v2.0.2...v2.0.3
