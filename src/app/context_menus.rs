@@ -809,6 +809,62 @@ mod tests {
     }
 
     #[test]
+    fn find_field_command_c_copies_the_selection() {
+        let ctx = Context::default();
+        let mut app = app_with("text");
+        app.open_find(false);
+        app.find.query.text = "CPU".into();
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![]);
+        let id = Id::unique("find-query");
+        crate::ctxmenu::focus_selecting_all(&ctx, id, &app.find.query.text);
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![Event::Copy]);
+        assert_eq!(copied(&ctx).as_deref(), Some("CPU"), "Cmd-C with the find text selected copies it");
+    }
+
+    #[test]
+    fn find_field_typed_then_select_all_then_command_c_copies() {
+        let ctx = Context::default();
+        let mut app = app_with("text");
+        app.open_find(false);
+        app.find.query.text = String::new();
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![]);
+        let id = Id::unique("find-query");
+        crate::ctxmenu::focus_selecting_all(&ctx, id, "");
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![Event::Text("CPU".into())]);
+        assert_eq!(app.find.query.text, "CPU", "typing reaches the find field");
+        let select_all = Event::Key { key: Key::A, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
+        frame(&mut app, &ctx, vec![select_all, Event::Copy]);
+        assert_eq!(copied(&ctx).as_deref(), Some("CPU"), "Cmd-A then Cmd-C copies the find text");
+    }
+
+    #[test]
+    fn find_field_menu_select_all_then_copy_takes_the_menu_route() {
+        use crate::menus::Act;
+        let ctx = Context::default();
+        let mut app = app_with("text");
+        app.open_find(false);
+        app.find.query.text = "CPU".into();
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![]);
+        let id = Id::unique("find-query");
+        crate::ctxmenu::focus_selecting_all(&ctx, id, "");
+        frame(&mut app, &ctx, vec![]);
+        // The native menu bar's Select All / Copy go through run_act, not raw key events.
+        app.run_act(&ctx, Act::SelectAll);
+        frame(&mut app, &ctx, vec![]);
+        let state = egui::TextEdit::load_state(&ctx, id).expect("field state");
+        let [a, b] = state.cursor.char_range().expect("a selection").sorted_cursors();
+        assert_eq!((a.index.0, b.index.0), (0, 3), "menu Select All selects the find text");
+        app.run_act(&ctx, Act::Copy);
+        frame(&mut app, &ctx, vec![]);
+        assert_eq!(copied(&ctx).as_deref(), Some("CPU"), "menu Copy copies the find text");
+    }
+
+    #[test]
     fn palette_field_menu_works_without_closing_the_palette() {
         let ctx = Context::default();
         let mut app = app_with("text");
