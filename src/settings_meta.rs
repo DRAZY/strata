@@ -103,6 +103,7 @@ pub static SETTINGS: &[Meta] = &[
     m("font_options", Appearance, "Font styles", Flags(&[("no_italic", "No italics"), ("no_underline", "No underlines")])),
     m("ui_font_face", Appearance, "Interface font", Font { editor: false }),
     m("ui_font_size", Appearance, "Interface font size", num(9.0, 24.0, 1.0)),
+    m("gpu_backend", Appearance, "Graphics backend (restart needed)", Choice(&[("auto", "Automatic"), ("dx12", "DirectX 12"), ("vulkan", "Vulkan"), ("gl", "OpenGL")])),
     m("caret_style", Appearance, "Cursor shape", Choice(&[("line", "Line"), ("block", "Block"), ("underline", "Underline")])),
     m("caret_blink", Appearance, "Cursor blinking", Choice(&[("blink", "Blink"), ("smooth", "Smooth"), ("solid", "Solid")])),
     m("caret_width", Appearance, "Cursor width", num(1.0, 6.0, 0.5)),

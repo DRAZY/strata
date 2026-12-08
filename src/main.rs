@@ -27,6 +27,7 @@ mod find;
 mod find_history;
 mod fold;
 mod fonts;
+mod gpu;
 mod fuzzy;
 mod git;
 mod help;
@@ -213,7 +214,20 @@ fn run(targets: Vec<Target>, new_window: bool, config: Option<PathBuf>) -> ExitC
     #[cfg(target_os = "macos")]
     mac_open::install();
     // Every window is built the same way (see `app::windows::builder`).
-    let options = eframe::NativeOptions { viewport: app::Windows::first_builder(config.as_deref()), ..Default::default() };
+    // The graphics backend comes from the user's setting, or from the crash guard
+    // under "auto" (see `gpu`). It is applied here, before the window is created.
+    let setting = config.as_deref().map(|dir| session::Settings::load(dir).0.gpu_backend).unwrap_or_else(|| session::Settings::default().gpu_backend);
+    let backend = gpu::choose(&setting, config.as_deref());
+    gpu::mark_starting(config.as_deref(), &backend);
+    let mut wgpu_options = eframe::WgpuConfiguration::default();
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(create_new) = &mut wgpu_options.wgpu_setup {
+        create_new.instance_descriptor.backends = gpu::backends(&backend);
+    }
+    let options = eframe::NativeOptions {
+        viewport: app::Windows::first_builder(config.as_deref()),
+        wgpu_options,
+        ..Default::default()
+    };
     let result = eframe::run_native(
         "Strata",
         options,
@@ -229,6 +243,7 @@ fn run(targets: Vec<Target>, new_window: bool, config: Option<PathBuf>) -> ExitC
             }
             // Only the process that owns the session answers other `strata`s,
             // and offers the report of a crash.
+            let gpu_marker = config.clone();
             let owner = config.filter(|_| windows.owns_session());
             if let Some(previous) = owner.as_deref().and_then(crash::check_previous) {
                 log::warn!("Strata quit unexpectedly last time; report: {}", previous.report.display());
@@ -238,7 +253,7 @@ fn run(targets: Vec<Target>, new_window: bool, config: Option<PathBuf>) -> ExitC
                 let ctx = cc.egui_ctx.clone();
                 ipc::Server::start(&dir, move || ctx.request_repaint()).inspect_err(|e| log::warn!("can't listen for other instances: {e}")).ok()
             });
-            Ok(Box::new(Shell { windows, server, waiters: Vec::new(), dev_panic: crash::DevPanic::from_env(), rescued: false }))
+            Ok(Box::new(Shell { windows, server, waiters: Vec::new(), dev_panic: crash::DevPanic::from_env(), rescued: false, gpu_marker, painted: false }))
         }),
     );
     match result {
@@ -266,6 +281,10 @@ struct Shell {
     dev_panic: crash::DevPanic,
     /// Unsaved work was saved after a crash.
     rescued: bool,
+    /// The config folder, where the GPU launch marker lives (see `gpu`).
+    gpu_marker: Option<PathBuf>,
+    /// The first frame has been drawn, so this launch's backend is known to work.
+    painted: bool,
 }
 
 impl Shell {
@@ -345,6 +364,11 @@ impl eframe::App for Shell {
         self.guarded(|s| {
             s.dev_panic.tick(ui.ctx());
             s.windows.ui(ui, frame);
+            // A drawn frame means this launch's graphics backend works: stop guarding it.
+            if !s.painted {
+                s.painted = true;
+                gpu::mark_running(s.gpu_marker.as_deref());
+            }
             // Release `--wait` callers whose files are all closed.
             let windows = &s.windows;
             let (done, keep): (Vec<_>, Vec<_>) = std::mem::take(&mut s.waiters).into_iter().partition(|(paths, _)| !paths.iter().any(|p| windows.has_open_file(p)));

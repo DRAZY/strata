@@ -192,6 +192,7 @@ Every setting Strata reads, with its default value. Text values are written in q
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
+| `gpu_backend` | text | `"auto"` | Graphics backend for drawing the window: `"auto"`, `"dx12"`, `"vulkan"` or `"gl"`. `"auto"` picks for you and skips a backend that crashed on the last start. Takes effect on the next start. |
 | `caret_style` | text | `"line"` | Cursor shape: `"line"`, `"block"` or `"underline"`. |
 | `caret_blink` | text | `"blink"` | `"blink"`, `"smooth"` (fades in and out) or `"solid"` (no blinking). |
 | `caret_width` | number | `2` | Width of the line cursor in points, from 1 to 6. |
