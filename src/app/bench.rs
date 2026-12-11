@@ -402,9 +402,11 @@ impl Shots {
                 }
                 Some([x0, y0]) => {
                     let Some(tex) = self.textures.get_mut(id) else { continue };
-                    for y in 0..img.size[1] {
-                        for x in 0..img.size[0] {
-                            tex.pixels[(y0 + y) * tex.size[0] + x0 + x] = img.pixels[y * img.size[0] + x];
+                    let tw = tex.resolution()[0];
+                    let [iw, ih] = img.resolution();
+                    for y in 0..ih {
+                        for x in 0..iw {
+                            tex.pixels_mut()[(y0 + y) * tw + x0 + x] = img.pixels()[y * iw + x];
                         }
                     }
                 }
@@ -447,9 +449,10 @@ impl Shots {
                         }
                         let u = a.uv.x * wa + b.uv.x * wb + c.uv.x * wc;
                         let v = a.uv.y * wa + b.uv.y * wb + c.uv.y * wc;
-                        let tx = ((u * tex.size[0] as f32) as usize).min(tex.size[0] - 1);
-                        let ty = ((v * tex.size[1] as f32) as usize).min(tex.size[1] - 1);
-                        let texel = tex.pixels[ty * tex.size[0] + tx].to_array().map(|c| c as f32 / 255.0);
+                        let [tw, th] = tex.resolution();
+                        let tx = ((u * tw as f32) as usize).min(tw - 1);
+                        let ty = ((v * th as f32) as usize).min(th - 1);
+                        let texel = tex.pixels()[ty * tw + tx].to_array().map(|c| c as f32 / 255.0);
                         let col = |i: usize| (a.color.to_array()[i] as f32 * wa + b.color.to_array()[i] as f32 * wb + c.color.to_array()[i] as f32 * wc) / 255.0;
                         let alpha = col(3) * texel[3];
                         let dst = &mut px[y * w + x];
