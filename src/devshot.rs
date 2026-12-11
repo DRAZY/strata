@@ -62,10 +62,10 @@ impl DevShot {
         }
         let image = self.shot.lock().unwrap().take();
         if let Some(image) = image {
-            let [w, h] = image.size;
+            let [w, h] = image.resolution();
             let mut out = std::io::BufWriter::new(std::fs::File::create(&path).expect("screenshot path"));
             write!(out, "P6\n{w} {h}\n255\n").unwrap();
-            for p in &image.pixels {
+            for p in image.pixels() {
                 out.write_all(&[p.r(), p.g(), p.b()]).unwrap();
             }
             out.flush().unwrap();

@@ -307,10 +307,10 @@ mod tests {
         img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
         assert_eq!(classify(&png), Kind::Image(ImageFormat::Png));
         let p = decode_image(&png, ImageFormat::Png, 4096).unwrap();
-        assert_eq!((p.width, p.height, p.pixels.size), (40, 20, [40, 20]));
+        assert_eq!((p.width, p.height, p.pixels.resolution()), (40, 20, [40, 20]));
         let small = decode_image(&png, ImageFormat::Png, 10).unwrap();
         assert_eq!((small.width, small.height), (40, 20), "the real size is kept for the status bar");
-        assert_eq!(small.pixels.size, [10, 5]);
+        assert_eq!(small.pixels.resolution(), [10, 5]);
         assert!(decode_image(b"\x89PNG\r\n\x1a\nbroken", ImageFormat::Png, 4096).is_err());
     }
 }

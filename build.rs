@@ -17,6 +17,7 @@ use std::process::Command;
 
 fn main() {
     println!("cargo:rerun-if-changed=assets/syntaxes");
+    println!("cargo:rerun-if-changed=assets/licenses");
     println!("cargo:rerun-if-changed=build.rs");
     git_hash();
     windows_resources();
@@ -39,10 +40,18 @@ fn main() {
         "Syntax definitions collected by the bat project (github.com/sharkdp/bat),\n\
          packaged by two-face. Licenses that ask to be reproduced:\n",
     );
-    for license in two_face::acknowledgement::listing().for_syntaxes() {
+    let listing = two_face::acknowledgement::listing();
+    for license in listing.for_syntaxes() {
         let path = license.rel_path.display().to_string();
         let path = path.strip_prefix("syntaxes/").unwrap_or(&path);
         text.push_str(&format!("\n── {path} ──\n\n{}\n", license.text.trim_end()));
+    }
+    // two-face 0.27 still bundles the Kotlin grammar but no longer lists its Apache-2.0
+    // notice. Apache-2.0 asks for the notice wherever the grammar ships, so keep it here
+    // until the listing has it again (the text is the 0.26 notice, kept in assets/licenses).
+    if !listing.for_syntaxes().iter().any(|l| l.rel_path.ends_with("02_Extra/Kotlin/LICENSE")) {
+        let kotlin = std::fs::read_to_string("assets/licenses/syntax-Kotlin-LICENSE.txt").expect("Kotlin license text");
+        text.push_str(&format!("\n── 02_Extra/Kotlin/LICENSE ──\n\n{}\n", kotlin.trim_end()));
     }
     std::fs::write(out.join("syntax-licenses.txt"), text).expect("write syntax licenses");
     std::fs::write(stamp_file, stamp).expect("write syntax stamp");
@@ -68,6 +77,7 @@ fn inputs_hash() -> u64 {
         std::fs::read(f).unwrap_or_default().hash(&mut h);
     }
     walk(Path::new("assets/syntaxes"), &mut h);
+    walk(Path::new("assets/licenses"), &mut h);
     h.finish()
 }
 
