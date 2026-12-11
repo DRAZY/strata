@@ -6,6 +6,15 @@ All notable changes to Strata are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-10
+
+### Changed
+
+- Updated the interface toolkit to egui and eframe 0.38, the native menu bar
+  to muda 0.22, and the bundled syntax definitions to bat 0.27 (through
+  two-face 0.27). Also updated sha2 and flate2. The Kotlin grammar's license
+  notice stays in Help ▸ Licenses.
+
 ## [2.1.0] - 2026-12-08
 
 ### Changed
@@ -533,7 +542,8 @@ The first public release candidate. Everything below is new.
   Indic and other shaped scripts) and right-to-left text are not fully laid
   out.
 
-[Unreleased]: https://github.com/DRAZY/strata/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/DRAZY/strata/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/DRAZY/strata/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/DRAZY/strata/compare/v2.0.5...v2.1.0
 [2.0.5]: https://github.com/DRAZY/strata/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/DRAZY/strata/compare/v2.0.3...v2.0.4
