@@ -211,10 +211,11 @@ pub mod native {
         pub fn new(ctx: &egui::Context) -> Self {
             let (tx, rx) = channel();
             let ctx = ctx.clone();
-            MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
+            // muda 0.22 takes the handler as an Arc'd Send + Sync closure.
+            MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
                 let _ = tx.send(e.id);
                 ctx.request_repaint();
-            }));
+            })));
             Self { menu: None, actions: HashMap::new(), rx, built: 0 }
         }
 
