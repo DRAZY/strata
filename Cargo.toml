@@ -15,7 +15,7 @@ egui = { version = "0.38.0", features = ["monochrome_emoji_fonts"] }
 ignore = "0.4.33"
 regex = "1.13.1"
 globset = "0.4.20"
-rfd = "0.17.2"
+rfd = "0.18.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 ropey = { version = "1.6.1", default-features = false, features = ["simd", "cr_lines"] }
