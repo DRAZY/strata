@@ -6,6 +6,22 @@ All notable changes to Strata are recorded here. The format follows
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-21
+
+### Fixed
+
+- **Windows: Strata no longer fails on every other start** on PCs where
+  DirectX 12 crashes it. Automatic now stays on the backend that works, until
+  Strata is updated or you choose DirectX 12 in the settings and it starts.
+  A crash while the very first frame is drawn is now caught too.
+- On macOS, save dialogs that suggest both a folder and a name (projects,
+  macros, snippets, HTML and PDF export) open in that folder.
+
+### Changed
+
+- Updated rfd to 0.18, regex to 1.13.2, encoding_rs to 0.8.44, globset to
+  0.4.22 and ignore to 0.4.34.
+
 ## [2.1.1] - 2026-12-10
 
 ### Changed
@@ -542,7 +558,8 @@ The first public release candidate. Everything below is new.
   Indic and other shaped scripts) and right-to-left text are not fully laid
   out.
 
-[Unreleased]: https://github.com/DRAZY/strata/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/DRAZY/strata/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/DRAZY/strata/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/DRAZY/strata/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/DRAZY/strata/compare/v2.0.5...v2.1.0
 [2.0.5]: https://github.com/DRAZY/strata/compare/v2.0.4...v2.0.5
