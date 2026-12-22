@@ -244,6 +244,7 @@ fn run(targets: Vec<Target>, new_window: bool, config: Option<PathBuf>) -> ExitC
             // Only the process that owns the session answers other `strata`s,
             // and offers the report of a crash.
             let gpu_marker = config.clone();
+            let gpu_backend = backend.clone();
             let owner = config.filter(|_| windows.owns_session());
             if let Some(previous) = owner.as_deref().and_then(crash::check_previous) {
                 log::warn!("Strata quit unexpectedly last time; report: {}", previous.report.display());
@@ -253,7 +254,7 @@ fn run(targets: Vec<Target>, new_window: bool, config: Option<PathBuf>) -> ExitC
                 let ctx = cc.egui_ctx.clone();
                 ipc::Server::start(&dir, move || ctx.request_repaint()).inspect_err(|e| log::warn!("can't listen for other instances: {e}")).ok()
             });
-            Ok(Box::new(Shell { windows, server, waiters: Vec::new(), dev_panic: crash::DevPanic::from_env(), rescued: false, gpu_marker, painted: false }))
+            Ok(Box::new(Shell { windows, server, waiters: Vec::new(), dev_panic: crash::DevPanic::from_env(), rescued: false, gpu_marker, gpu_backend, painted: false }))
         }),
     );
     match result {
@@ -283,7 +284,9 @@ struct Shell {
     rescued: bool,
     /// The config folder, where the GPU launch marker lives (see `gpu`).
     gpu_marker: Option<PathBuf>,
-    /// The first frame has been drawn, so this launch's backend is known to work.
+    /// The backend this launch uses (a name from `gpu::choose`).
+    gpu_backend: String,
+    /// A frame has reached the screen, so this launch's backend is known to work.
     painted: bool,
 }
 
@@ -364,10 +367,15 @@ impl eframe::App for Shell {
         self.guarded(|s| {
             s.dev_panic.tick(ui.ctx());
             s.windows.ui(ui, frame);
-            // A drawn frame means this launch's graphics backend works: stop guarding it.
+            // A frame goes to the screen after this returns, so a finished one, seen from
+            // the next, shows that this launch's graphics backend works: stop guarding it.
             if !s.painted {
-                s.painted = true;
-                gpu::mark_running(s.gpu_marker.as_deref());
+                if ui.ctx().cumulative_frame_nr() == 0 {
+                    ui.ctx().request_repaint();
+                } else {
+                    s.painted = true;
+                    gpu::mark_running(s.gpu_marker.as_deref(), &s.gpu_backend);
+                }
             }
             // Release `--wait` callers whose files are all closed.
             let windows = &s.windows;
