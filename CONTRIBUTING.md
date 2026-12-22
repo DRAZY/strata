@@ -42,7 +42,8 @@ surrounding code instead of reformatting files.
 - **Dependencies:** every crate in `Cargo.toml` needs a credit in
   `src/app/more.rs` (`LICENSES`), and `assets/third-party-licenses.tsv` must
   match `Cargo.lock`. After changing dependencies, run
-  `scripts/third-party-licenses.sh`.
+  `scripts/third-party-licenses.sh`. On Dependabot's pull requests the
+  `licenses` workflow does that by itself.
 - **The manual:** every page in `docs/manual/` must parse, every link and
   anchor must resolve, every setting must be documented and every command must
   appear on the shortcuts page.

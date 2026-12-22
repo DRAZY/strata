@@ -1,0 +1,48 @@
+# Keeps assets/third-party-licenses.tsv in step with Cargo.lock on Dependabot's
+# pull requests: Dependabot doesn't update the list, and `cargo test` fails
+# while it's out of date. Can also be run by hand on any other branch.
+name: licenses
+
+on:
+  pull_request:
+    paths: [Cargo.lock]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # push the updated list to the pull request's branch
+  actions: write # start the checks on that commit
+
+jobs:
+  update:
+    name: Update the license list
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch) ||
+      (github.event.pull_request.user.login == 'dependabot[bot]' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      # Only reads the crates' metadata; no dependency's code is run.
+      - run: scripts/third-party-licenses.sh
+      - name: Commit the list and start the checks
+        run: |
+          if git diff --quiet -- assets/third-party-licenses.tsv; then
+            echo "The list is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # "[dependabot skip]" lets Dependabot keep rebasing its pull request.
+          git commit -m "Regenerate third-party license list [dependabot skip]" -- assets/third-party-licenses.tsv
+          git push origin "HEAD:refs/heads/$BRANCH"
+          # A push made with this token doesn't start other workflows; this does.
+          gh workflow run build.yml --ref "$BRANCH"
