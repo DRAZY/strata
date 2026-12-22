@@ -172,7 +172,7 @@ icu_properties_data	2.3.0	Unicode-3.0
 icu_provider	2.3.1	Unicode-3.0
 idna	1.1.0	MIT OR Apache-2.0
 idna_adapter	1.2.2	Apache-2.0 OR MIT
-ignore	0.4.34	Unlicense OR MIT
+ignore	0.4.35	Unlicense OR MIT
 image	0.25.10	MIT OR Apache-2.0
 image-webp	0.2.4	MIT OR Apache-2.0
 indexmap	2.14.2	Apache-2.0 OR MIT
