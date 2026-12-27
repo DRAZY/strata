@@ -5,10 +5,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # A dependency joins the first group it matches.
     groups:
-      # egui, eframe and egui-wgpu move together.
+      # egui, eframe and egui-wgpu move together, apart from the rest: a new
+      # 0.x release usually needs code changes, which would hold the others up.
       egui:
         patterns: ["egui*", "eframe"]
+      # Everything else in one pull request. Major updates still come singly.
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
